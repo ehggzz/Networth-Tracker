@@ -19,11 +19,11 @@
   function getLoggedInUserId(){
     try{
       const raw=document.getElementById("torn-user")?.value;
-      if(raw){const parsed=JSON.parse(raw);const id=String(parsed?.id||"");if(/^\\d+$/.test(id))return id;}
+      if(raw){const parsed=JSON.parse(raw);const id=String(parsed?.id||"");if(/^\d+$/.test(id))return id;}
     }catch{}
     const selectors=['#sidebar a[href*="profiles.php?XID="]','a[aria-label^="Name:"][href*="profiles.php?XID="]','.settings-menu a[href*="profiles.php?XID="]','header a[href*="profiles.php?XID="]'];
     for(const selector of selectors){
-      const link=document.querySelector(selector),match=link?.getAttribute("href")?.match(/[?&]XID=(\\d+)/i);
+      const link=document.querySelector(selector),match=link?.getAttribute("href")?.match(/[?&]XID=(\d+)/i);
       if(match)return match[1];
     }
     return "";
