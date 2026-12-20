@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Torn NetWorth Tracker
 // @namespace    https://github.com/ehggzz/Networth-Tracker
-// @version      0.8.2
+// @version      0.8.3
 // @description  Live Torn cash, cached net worth, observed daily cash movement and local history on your own profile only.
 // @author       ehggzz
 // @license      MIT
@@ -130,7 +130,7 @@
       const grid=(min,max)=>[0,.25,.5,.75,1].map(p=>{const yy=T+p*ih;return '<line class="grid" x1="'+L+'" x2="'+(W-R)+'" y1="'+yy+'" y2="'+yy+'"/><text x="'+(L-9)+'" y="'+(yy+4)+'" text-anchor="end">'+compactFmt(max-p*(max-min))+'</text>'}).join("");
       const labels=()=>[...new Set([0,Math.floor((rows.length-1)/2),rows.length-1])].map(i=>'<text x="'+x(i)+'" y="'+(H-9)+'" text-anchor="'+(i===0?"start":i===rows.length-1?"end":"middle")+'">'+esc(labelAt(i))+'</text>').join("");
       const legend=items=>'<div class="nwt-chart-legend">'+items.map(([name,color])=>'<span><i style="--swatch:'+color+'"></i>'+name+'</span>').join("")+'</div>';
-      const svg=(body,aria)=>'<svg class="nwt-chart" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="none" aria-label="'+aria+'">'+body+'</svg>';
+      const svg=(body,aria)=>'<svg class="nwt-chart" viewBox="0 0 '+W+' '+H+'" preserveAspectRatio="xMidYMid meet" aria-label="'+aria+'">'+body+'</svg>';
       if(chartMode==="networth"){
         const vals=rows.map(r=>money(r.total)),change=vals[vals.length-1]-vals[0];root.querySelector("[data-chart-change]").textContent=signed(change);
         let min=Math.min(...vals),max=Math.max(...vals);if(min===max){const p=Math.max(Math.abs(min)*.01,1);min-=p;max+=p}const pad=(max-min)*.14;min-=pad;max+=pad;const y=v=>T+(max-v)*ih/(max-min),path=vals.map((v,i)=>(i?"L":"M")+x(i).toFixed(1)+","+y(v).toFixed(1)).join(" ");
