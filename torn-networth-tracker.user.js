@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Torn NetWorth Tracker
 // @namespace    https://github.com/ehggzz/Networth-Tracker
-// @version      0.7.6
+// @version      0.7.7
 // @description  Live Torn cash, cached net worth, observed daily cash movement and local history on your own profile only.
 // @author       ehggzz
 // @license      MIT
@@ -64,7 +64,7 @@
       box.innerHTML='<div class="nwt-breakdown">'+entries.map(x=>{
         const share=total?Math.abs(x.value)/total*100:0,width=Math.max(0,Math.min(100,share));
         return `<div class="nwt-breakdown-item"><div class="nwt-breakdown-top"><span class="nwt-breakdown-name">${x.label}</span><strong class="nwt-breakdown-amount">${x.value<0?"−":""}${compactFmt(Math.abs(x.value))}</strong></div><div class="nwt-breakdown-track"><div class="nwt-breakdown-fill" style="width:${width.toFixed(1)}%"></div></div><div class="nwt-breakdown-share">${share.toFixed(1)}% of total net worth by absolute value</div></div>`;
-      }).join("")+'</div><div class="nwt-foot">Amounts are abbreviated for readability. Percentages compare each component's absolute value with total net worth; liabilities are shown separately with a minus sign.</div>';
+      }).join("")+'</div><div class="nwt-foot">Amounts are abbreviated for readability. Percentages compare the absolute value of each component with total net worth; liabilities are shown separately with a minus sign.</div>';
     };
     const renderRecords=h=>{
       const box=root.querySelector("[data-records]"),rows=h.filter(x=>Number.isFinite(Number(x.total))&&x.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
