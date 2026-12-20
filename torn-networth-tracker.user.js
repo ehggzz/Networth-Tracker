@@ -77,7 +77,8 @@
         if(delta<0&&(!biggestDrop||delta<biggestDrop.delta))biggestDrop=item;
       }
       const growth=Number(latest.total)-Number(first.total);
-      const shortSigned=n=>{const x=money(n);return(x>=0?"+":"−")+compactFmt(Math.abs(x))};\n      const tile=(label,value,date,cls="")=>`<div class="nwt-record"><div class="nwt-record-label">${label}</div><div class="nwt-record-value ${cls}" title="${value}">${value}</div><div class="nwt-record-date">${date}</div></div>`;
+      const shortSigned=n=>{const x=money(n);return(x>=0?"+":"−")+compactFmt(Math.abs(x))};
+      const tile=(label,value,date,cls="")=>`<div class="nwt-record"><div class="nwt-record-label">${label}</div><div class="nwt-record-value ${cls}" title="${value}">${value}</div><div class="nwt-record-date">${date}</div></div>`;
       box.innerHTML='<div class="nwt-record-grid">'+
         tile("Highest recorded net worth",compactFmt(peak.total),peak.date)+
         tile("Growth since first snapshot",shortSigned(growth),rows.length>1?`${first.date} → ${latest.date}`:"Need another snapshot",growth>0?"positive":growth<0?"negative":"")+
