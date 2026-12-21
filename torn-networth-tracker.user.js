@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Torn NetWorth Tracker
 // @namespace    https://github.com/ehggzz/Networth-Tracker
-// @version      0.9.0
+// @version      0.9.1
 // @description  Live Torn cash, cached net worth, observed daily cash movement and local history on your own profile only.
 // @author       ehggzz
 // @license      MIT
@@ -84,7 +84,7 @@
         tile("Growth since first snapshot",shortSigned(growth),rows.length>1?`${first.date} → ${latest.date}`:"Need another snapshot",growth>0?"positive":growth<0?"negative":"")+
         tile("Biggest snapshot-to-snapshot rise",bestRise?shortSigned(bestRise.delta):"—",bestRise?`${bestRise.from} → ${bestRise.date}`:"Need another snapshot","positive")+
         tile("Biggest snapshot-to-snapshot drop",biggestDrop?shortSigned(biggestDrop.delta):"—",biggestDrop?`${biggestDrop.from} → ${biggestDrop.date}`:"No drop recorded",biggestDrop?"negative":"")+
-        '</div><div class="nwt-foot">Records are based on snapshots saved on this device. Daily rises and drops compare consecutive saved snapshots, not necessarily complete calendar days.</div>';
+        '</div><div class="nwt-label" style="margin-top:13px">Wealth milestone timeline</div><div class="nwt-milestone-list">'+[1e9,5e9,10e9,25e9,50e9,100e9,250e9,500e9,1e12].map(n=>{const reached=rows.find(x=>Number(x.total)>=n);return '<div class="nwt-row"><span>'+compactFmt(n)+' milestone</span><strong class="'+(reached?"in":"")+'">'+(reached?"Reached "+esc(reached.date):"Not recorded yet")+'</strong></div>'}).join("")+'</div><div class="nwt-foot">Milestones use the first saved snapshot at or above each threshold; the date is the first recorded crossing, not necessarily the exact moment.</div><div class="nwt-foot">Records are based on snapshots saved on this device. Daily rises and drops compare consecutive saved snapshots, not necessarily complete calendar days.</div>';
     };
     const renderInsights=h=>{
       const box=root.querySelector("[data-insights]"),rows=h.filter(x=>Number.isFinite(Number(x.total))&&x.date).slice().sort((a,b)=>String(a.date).localeCompare(String(b.date)));
