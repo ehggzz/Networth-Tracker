@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Torn NetWorth Tracker
 // @namespace    https://github.com/ehggzz/Networth-Tracker
-// @version      0.9.1
+// @version      0.9.2
 // @description  Live Torn cash, cached net worth, observed daily cash movement and local history on your own profile only.
 // @author       ehggzz
 // @license      MIT
@@ -107,7 +107,17 @@
     const renderGoal=total=>{
       const box=root.querySelector("[data-goal]");if(!box)return;
       const saved=Number(localStorage.getItem(GOAL_STORE)),goal=Number.isFinite(saved)&&saved>0?saved:0,presets=[1e9,5e9,10e9,25e9,50e9,100e9,250e9,500e9,1e12],next=presets.find(x=>x>total)||Math.ceil((total+1)/1e12)*1e12,target=goal||next,previous=presets.filter(x=>x<target).slice(-1)[0]||0,progress=Math.max(0,Math.min(100,(total-previous)/(target-previous)*100));
-      box.innerHTML='<div class="nwt-row"><span>'+(goal?"Your custom target":"Next wealth milestone")+'</span><strong>'+compactFmt(target)+'</strong></div><div class="nwt-goal-track"><div class="nwt-goal-fill" style="width:'+progress.toFixed(1)+'%"></div></div><div class="nwt-goal-meta"><span>'+compactFmt(total)+' current</span><strong>'+progress.toFixed(1)+'%</strong></div><div class="nwt-goal"><input type="number" min="1" step="1000000" placeholder="Set custom target" data-goal-input value="'+(goal?goal:"")+'"><button type="button" data-goal-save>Save target</button><button type="button" data-goal-reset>Next milestone</button></div><div class="nwt-foot">'+(total>=target?"Milestone reached!":compactFmt(target-total)+" to go")+'. Targets are stored locally on this device.</div>';
+      const history=readHistory().filter(x=>Number.isFinite(Number(x.total))&&x.date).sort((a,b)=>String(a.date).localeCompare(String(b.date))),last=history[history.length-1],prior=history.length>1?history[history.length-2]:null;
+      const elapsed=history.length>1?Math.max(1,(new Date(history[history.length-1].date+"T12:00:00")-new Date(history[0].date+"T12:00:00"))/86400000):0;
+      const daily=elapsed>0?(Number(last.total)-Number(history[0].total))/elapsed:0;
+      let projection="Not enough history to estimate yet.";
+      if(total>=target)projection="Target reached — congratulations!";
+      else if(daily>0){const days=Math.ceil((target-total)/daily),date=new Date();date.setDate(date.getDate()+days);projection="Estimated date: "+date.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})+" (based on average recorded growth)."}
+      else if(history.length>1)projection="No positive average growth to project a date yet.";
+      const crossed=prior?presets.filter(n=>Number(prior.total)<n&&Number(last.total)>=n):[];
+      const customReached=goal&&prior&&Number(prior.total)<target&&Number(last.total)>=target;
+      const achievement=customReached?"Custom target unlocked: "+compactFmt(target):crossed.length?"Milestone unlocked: "+compactFmt(crossed[crossed.length-1]):total>=target?"Target reached: "+compactFmt(target):"";
+      box.innerHTML='<div class="nwt-row"><span>'+(goal?"Your custom target":"Next wealth milestone")+'</span><strong>'+compactFmt(target)+'</strong></div><div class="nwt-goal-track"><div class="nwt-goal-fill" style="width:'+progress.toFixed(1)+'%"></div></div><div class="nwt-goal-meta"><span>'+compactFmt(total)+' current</span><strong>'+progress.toFixed(1)+'%</strong></div><div class="nwt-goal"><input type="number" min="1" step="1000000" placeholder="Set custom target" data-goal-input value="'+(goal?goal:"")+'"><button type="button" data-goal-save>Save target</button><button type="button" data-goal-reset>Next milestone</button></div><div class="nwt-foot">'+(total>=target?"Milestone reached!":compactFmt(target-total)+" to go")+'. Targets are stored locally on this device.</div><div class="nwt-row"><span>Growth projection</span><strong>'+esc(projection)+'</strong></div>'+(achievement?'<div class="nwt-row"><span>Achievement unlocked</span><strong class="in">'+esc(achievement)+'</strong></div>':'')+'<div class="nwt-foot">Projections are estimates based on average net-worth change between your first and latest saved snapshots; actual progress may vary. Targets are stored locally on this device.</div>';
       box.querySelector("[data-goal-save]").addEventListener("click",()=>{const n=Number(box.querySelector("[data-goal-input]").value);if(!Number.isFinite(n)||n<=0){alert("Enter a target greater than zero.");return}localStorage.setItem(GOAL_STORE,String(Math.round(n)));renderGoal(total)});
       box.querySelector("[data-goal-reset]").addEventListener("click",()=>{localStorage.removeItem(GOAL_STORE);renderGoal(total)});
     };
